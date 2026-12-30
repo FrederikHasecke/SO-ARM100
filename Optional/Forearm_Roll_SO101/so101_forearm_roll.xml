@@ -52,7 +52,7 @@
             <inertial pos="-0.0592435 0.00408832 0.0296316" mass="0.0777" fullinertia="2.5276e-05 5.74749e-05 4.14052e-05 2.91431e-06 8.20402e-06 -8.46933e-07" />
             <body name="forearm" pos="-0.06965 0.0052 0.0181">
               <joint axis="-1 0 0" name="forearm_roll" type="hinge" range="-1.5708 1.5708" class="sts3215" />
-              <inertial pos="-0.0452145 -0.000763851 -0.000658807" mass="0.0730" fullinertia="1.50681e-05 3.85433e-05 3.29415e-05 6.16836e-07 3.40694e-06 3.95477e-08" />
+              <inertial pos="-0.0428868 -0.000826263 -0.00157428" mass="0.0772" fullinertia="1.71291e-05 4.82642e-05 4.15151e-05 7.82547e-07 6.57703e-06 6.33044e-09" />
               <geom type="mesh" pos="0.0048 -0.0372 0.0001" quat="0 1 0 0" mesh="forearm_wrist_side" material="forearm_wrist_side_material" class="visual" />
               <geom type="mesh" pos="0.0048 -0.0372 0.0001" quat="0 1 0 0" mesh="forearm_wrist_side" material="forearm_wrist_side_material" class="collision" />
               <geom type="mesh" class="visual" pos="0.0048001 -0.0372 -0.0001" quat="3.92687e-16 -1 -1.9186e-15 -6.38378e-16" mesh="motor_holder_so101_wrist_v1" material="motor_holder_so101_wrist_v1_material" />

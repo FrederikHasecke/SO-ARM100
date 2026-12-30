@@ -16,7 +16,8 @@ Coordinates are those of `STEP/SO101/Under_arm_SO101.step`.
 | Roll axis | through the wrist centre, so forearm roll, wrist flex and wrist roll meet in one point |
 | Roll servo output axis to servo case centre | 12.5 mm, case hangs sideways |
 | Horn face / idler face | 88.4 mm / 52.0 mm from the elbow axis |
-| Roll range | ±90° (first contact at about ±100°) |
+| Roll range | ±90° (first contact at about ±96°) |
+| Elbow fold before contact | 90° at roll 0 like stock, 81° at roll +45°, 84° at roll +90° |
 
 ![Parts](media/parts.png)
 
@@ -24,6 +25,15 @@ Coordinates are those of `STEP/SO101/Under_arm_SO101.step`.
 - `Forearm_Wrist_Side_SO101`: stock wrist-servo tray with a yoke that holds the horn **and** the idler
   on the back of the servo, 36.4 mm apart, so bending load does not hang on the horn alone.
 - `Motor_holder_SO101_Wrist` and every other part stay stock.
+
+## Printing
+
+![Print orientation](media/print_orientation.png)
+
+- Wrist side: lay the +Y side (tray floor and flat side of the bridge) on the bed. The bridge is
+  wedge-shaped with 45° flanks, and the screw holes have their teardrop roof on the opposite side.
+  Only the lower edge of the idler plate, 6 mm wide and about 5.5 mm above the bed, needs support.
+- Elbow side: +Y side down as well, like the stock forearm.
 
 ## Assembly order
 
@@ -42,9 +52,9 @@ Linear finite-element estimate, solid PLA (E = 2300 MPa), peak von Mises stress 
 
 | Load | Stock forearm | Elbow side | Wrist side |
 | --- | --- | --- | --- |
-| 10 N down at the fingertip | 6 | 7 | 7 |
-| 10 N sideways at the fingertip | 7 | 9 | 8 |
-| 3 Nm about the roll axis | 18 | 12 | 10 |
+| 10 N down at the fingertip | 6 | 7 | 6 |
+| 10 N sideways at the fingertip | 7 | 9 | 9 |
+| 3 Nm about the roll axis | 18 | 12 | 11 |
 
 Infill, layer adhesion, screws and fatigue are not modelled, and the area within 3 mm of the
 horn faces is left out.

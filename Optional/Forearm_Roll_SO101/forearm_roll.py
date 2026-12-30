@@ -9,7 +9,7 @@ come from the stock part, joined where its cross-section is constant, so there i
 
     uv run --with build123d==0.15.0 --with trimesh python forearm_roll.py
 """
-from math import atan2, hypot, pi, tan
+from math import atan2, hypot, pi, tan, sqrt
 from pathlib import Path
 
 import trimesh
@@ -42,7 +42,9 @@ SCREW_XY = 4.95                # horn screw pattern (+-, +-)
 # --- design parameters --------------------------------------------------------
 X_HORN = -23.5                 # horn face; sets the position of the servo on the forearm
 HUB_R = 11.6                   # yoke radius around the horn and idler
-BR_IN, BR_OUT = 17.6, 24.0     # yoke bridge, inner / outer distance from the roll axis
+BR_IN, BR_OUT = 15.4, 26.1     # yoke bridge, inner / outer distance from the roll axis
+FLARE = 3.2                    # 45 degree flanks under the bridge: inner distance = |dy| + FLARE
+BR_SIDE = 15.3                 # half width of the bridge on the -Y side; +Y goes to the print bed
 PLATE_R = 6.0                  # idler plate thickness
 SEAT = 3.5                     # material under horn screw heads (same as stock)
 CLR = 0.15                     # servo pocket clearance per side
@@ -53,6 +55,8 @@ WEB_X = 24.0                   # web between cradle and fork starts here
 WEB_T = 10.6                   # web thickness (needs room for two edge roundings)
 R_ROOT = 5.5                   # root radius, cradle rim into web; ends just clear of the yoke
 R_YOKE = 5.0                   # inside corners of the yoke
+R_NECK = 6.0                   # yoke plates into the wide bridge
+R_RIM = 0.6                    # edges inside the yoke
 
 X_IDLER = X_HORN + (HORN_F - HORN_R)
 X_CASE_F = X_HORN + (HORN_F - CASE)
@@ -167,61 +171,64 @@ roll_servo = Plane(origin=(SERVO_X, AY, AZ - 12.5), x_dir=(0, 0, 1), z_dir=(-1, 
 wrist_servo = Pos(-57.55, AY, -0.5) * Rot(0, 0, 180) * servo0
 
 
+def bore(x0, x1, r, dy=0.0, dz=0.0):
+    """Hole along the arm with the stock teardrop roof, for printing on the +Y side."""
+    k = r * sqrt(0.5)
+    f = lambda a, b: (x0, AY + dy + a, AZ + dz + b)
+    drop = make_face([ThreePointArc(f(-k, -k), f(r, 0), f(-k, k)), Line(f(-k, k), f(-2 * k, 0)), Line(f(-2 * k, 0), f(-k, -k))])
+    return extrude(drop, amount=x1 - x0, dir=(1, 0, 0))
+
+
 def horn_holes(p):
     for a in (-1, 1):
         for b in (-1, 1):
             dy, dz = a * SCREW_XY, b * SCREW_XY
-            p -= cylx(-50, 40, 1.5, dy, dz)
-            p -= cylx(-40, X_HORN - SEAT, 2.8, dy, dz)
-            p -= cylx(X_IDLER + SEAT, 40, 2.8, dy, dz)
-    return p - cylx(-50, 40, 1.6)
+            p -= bore(-50, 40, 1.5, dy, dz)
+            p -= bore(-40, X_HORN - SEAT, 2.8, dy, dz)
+            p -= bore(X_IDLER + SEAT, 40, 2.8, dy, dz)
+    return p - bore(-50, 40, 1.6)
 
 
 def wrist_side():
-    """Rotating part: stock wrist tray, closed end wall, and a yoke over the roll servo."""
+    """Rotating part: stock wrist tray, solid end wall, and a yoke over the roll servo.
+
+    Prints lying on its +Y face like the stock forearm: tray floor, end wall and bridge share
+    that plane, so the layers run along the C-shape of the yoke.
+    """
     tray = stock & box(-60, TRAY_X, -60, 0, -40, 40)
+    # close the row of lattice holes that the wall would cut in half
+    tray += box(-38, TRAY_X, -24.8, Y_BOT, -15.4, 14.4)
     # end wall with the stock tray's own outline
-    w, h = (Y_BOT - Y_TOP) / 2, 23.0
-    c = (Y_BOT + Y_TOP) / 2 - AY
-    wall = cross([(c - w, -h - AZ, 5), (c + w, -h - AZ, 5), (c + w, h - AZ, 5), (c - w, h - AZ, 5)], TRAY_X, SLEEVE_X)
+    bed, top, h = Y_BOT - AY, Y_TOP - AY, 23.0
+    wall = cross([(top, -h - AZ, 5), (bed, -h - AZ, 5), (bed, h - AZ, 5), (top, h - AZ, 5)], TRAY_X, SLEEVE_X)
     # the stock rails and floor carry on up to the end wall
     for y, z in ((-24.8, 15.4), (-30.2, 16.6)):
         room = box(-60, -30.5, -80, y, -16.4, z)
         wall -= fillet([e for e in room.faces().sort_by(Axis.X)[-1].edges() if e.center().Y > -79], 3)
-    # close the row of lattice holes that the wall would cut in half
-    tray += box(-38, TRAY_X, -24.8, Y_BOT, -15.4, 14.4)
-    hub = cylx(-30.5, SLEEVE_X, HUB_R)
 
-    # yoke: one arch-shaped outline, hollowed by one side profile
-    r = 5.0
-    arch = make_hull([*Pos(0, 0) * Circle(HUB_R).edges(),
-                      *(Pos(HUB_R - r, BR_OUT - r) * Circle(r)).edges(),
-                      *(Pos(-HUB_R + r, BR_OUT - r) * Circle(r)).edges()])
-    arch = Plane(origin=(SLEEVE_X, AY, AZ), x_dir=(0, 1, 0), z_dir=(1, 0, 0)).location * arch
-    yoke = extrude(arch, amount=X_REAR - SLEEVE_X, dir=(1, 0, 0))
+    # outlines in (dy, dz): flat bed side, 45 degree flanks from the wide bridge to the hub
+    s, n, f = BR_SIDE, HUB_R, FLARE
+    upper = [(bed, BR_OUT, 3), (-s, BR_OUT, 5), (-s, s + f, 3), (-n, n + f, R_NECK)]
+    arch = upper + [(-n, 0, 0), (n, 0, 0), (n, n + f, R_NECK), (bed, bed + f, 3)]
+    # the end wall carries on as the front plate, so there is no step between them
+    foot = [(-n, -7.5, 4), (top, -13, 4)]
+    front = upper + foot + [(top, -h - AZ, 5), (bed, -h - AZ, 8)]
+    hub = cross([(0, 14, 0), (-n, 14, 2)] + foot + [(0, -13, 0)], -30.5, SLEEVE_X)
+
+    # yoke: one block, hollowed by one side profile with large corner radii
+    yoke = one(cross(arch, SLEEVE_X, X_REAR) + cylx(SLEEVE_X, X_REAR, n))
     yoke = fillet(yoke.faces().sort_by(Axis.X)[-1].edges(), 2.5)
-    yoke -= side([(X_HORN, -40, 0), (X_IDLER, -40, 0), (X_IDLER, BR_IN + AZ, R_YOKE), (X_HORN, BR_IN + AZ, R_YOKE)], -80, 20)
-    rim = [e for e in yoke.edges() if X_HORN - .01 < e.center().X < X_IDLER + .01 and abs(e.center().Y - AY) > 8]
-    yoke = fillet(rim, 1.0)
+    yoke = one(yoke + cross(front, SLEEVE_X, X_HORN))
+    z = BR_IN + AZ
+    yoke = one(yoke - side([(X_HORN, -40, 0), (X_IDLER, -40, 0), (X_IDLER, z, R_YOKE), (X_HORN, z, R_YOKE)], -80, 20))
+    spans = [(e, e.bounding_box()) for e in yoke.edges()]
+    rim = [e for e, b in spans if X_HORN - 0.01 < b.min.X and X_HORN + 0.01 < b.max.X < X_IDLER + 0.01
+           and e.center().Z < z + 0.1]
+    plain, yoke = yoke, yoke.fillet(R_RIM, rim)
+    assert yoke.is_valid and 0 < plain.volume - yoke.volume < 60
 
-    # root radius where the yoke stands on the end wall, following the arch outline
-    q = SLEEVE_X * -1 + X_HORN - 1.0    # up to where the edge rounding of the plate starts
-
-    def flare(rad):
-        m = q * (1 - 0.70711)
-        return make_face([Line((rad - 1, 0), (rad + q, 0)), ThreePointArc((rad + q, 0), (rad + m, m), (rad, q)),
-                          Line((rad, q), (rad - 1, q)), Line((rad - 1, q), (rad - 1, 0))])
-
-    def ring(rad, dy, dz):
-        s = revolve(Plane.XZ * flare(rad), Axis.Z)
-        return Plane(origin=(SLEEVE_X, AY + dy, AZ + dz), x_dir=(0, 1, 0), z_dir=(1, 0, 0)).location * s
-
-    root = ring(HUB_R, 0, 0) + ring(r, HUB_R - r, BR_OUT - r) + ring(r, r - HUB_R, BR_OUT - r)
-    for s in (1, -1):
-        f = Plane(origin=(SLEEVE_X, AY, AZ), x_dir=(0, s, 0), z_dir=(0, 0, -s)).location * flare(HUB_R)
-        root += extrude(f, amount=BR_OUT - r, dir=(0, 0, 1))
-    root &= extrude(wall.faces().sort_by(Axis.X)[-1], amount=q + 1, dir=(1, 0, 0))
-    p = tray + wall + hub + yoke + root
+    p = one(tray + wall + hub + yoke)
+    assert abs(p.volume - tray.volume - wall.volume - yoke.volume) < 1500, "a boolean dropped a piece"
     p = horn_holes(p)
     # stock-style recesses that let the two centre-screw heads slide in
     for x0, x1 in ((X_HORN - 1.8, X_HORN + 1), (X_IDLER - 1, X_IDLER + 0.9)):
