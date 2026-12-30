@@ -151,8 +151,13 @@ def one(shape):
     return s[0]
 
 
-def write_stl(part, path):
-    """Export, then merge the stock cable clip's sliver edges so the mesh is watertight."""
+def write_stl(part, name):
+    """Write assets/ (arm coordinates, for the simulation) and stl/ (ready to print, +Y side on the bed).
+
+    Merges the stock cable clip's sliver edges so the mesh is watertight.
+    """
+    path = HERE / "assets" / f"{name}.stl"
+    path.parent.mkdir(exist_ok=True)
     export_stl(part, str(path), tolerance=0.01, angular_tolerance=0.1)
     m = trimesh.load(path)
     m.merge_vertices(digits_vertex=3)
@@ -160,6 +165,10 @@ def write_stl(part, path):
     m.remove_unreferenced_vertices()
     assert m.is_watertight and abs(m.volume / part.volume - 1) < 0.01, path
     m.export(path)
+    m.apply_transform([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]])
+    lo, hi = m.bounds
+    m.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
+    m.export(HERE / "stl" / f"{name}.stl")
 
 
 stock = import_step(STEP / "SO101/Under_arm_SO101.step").solids()[0]
@@ -298,7 +307,7 @@ if __name__ == "__main__":
     for name, p in parts.items():
         print(f"{name}: valid={p.is_valid} volume={p.volume/1000:.1f} cm3 bbox={p.bounding_box().size}")
         export_step(p, str(HERE / "step" / f"{name}.step"))
-        write_stl(p, HERE / "stl" / f"{name}.stl")
+        write_stl(p, name)
 
     e, w = parts.values()
     print("interference at roll 0 (mm3):")

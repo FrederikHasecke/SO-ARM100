@@ -85,8 +85,8 @@ def main():
     fore.append(wrist)
 
     servo = mesh("sts3215_03a_v1.stl")
-    e = placed(mesh("Forearm_Elbow_Side_SO101.stl", HERE / "stl", 1e-3), T, R)
-    w = placed(mesh("Forearm_Wrist_Side_SO101.stl", HERE / "stl", 1e-3), T - ORIGIN, R)
+    e = placed(mesh("Forearm_Elbow_Side_SO101.stl", HERE / "assets", 1e-3), T, R)
+    w = placed(mesh("Forearm_Wrist_Side_SO101.stl", HERE / "assets", 1e-3), T - ORIGIN, R)
     h = placed(mesh("motor_holder_so101_wrist_v1.stl"), np.array([-0.06485, -0.032, 0.018]) - ORIGIN, R)
     lower.insert(1, ET.Element("inertial", inertial([(e, e.volume * RHO), (placed(servo, ps, Rs), SERVO_KG)])))
     fore.insert(1, ET.Element("inertial", inertial([(w, w.volume * RHO), (h, h.volume * RHO), (placed(
@@ -97,7 +97,7 @@ def main():
         if m.tag == "mesh" and m.get("file") == "under_arm_so101_v1.stl":
             asset.remove(m)
     for n, f in (("forearm_elbow_side", "Forearm_Elbow_Side_SO101"), ("forearm_wrist_side", "Forearm_Wrist_Side_SO101")):
-        ET.SubElement(asset, "mesh", name=n, file=f"../../../Optional/{HERE.name}/stl/{f}.stl", scale="0.001 0.001 0.001")
+        ET.SubElement(asset, "mesh", name=n, file=f"../../../Optional/{HERE.name}/assets/{f}.stl", scale="0.001 0.001 0.001")
     ET.SubElement(asset, "material", name="forearm_wrist_side_material", rgba="0.25 0.5 0.75 1")
     act = root.find("actuator")
     i = [a.get("name") for a in act].index("wrist_flex")
