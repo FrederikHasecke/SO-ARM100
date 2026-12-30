@@ -2,7 +2,7 @@
 
 Splits the forearm and adds a seventh STS3215 that rolls the wrist about the forearm's long axis.
 The arm goes from 5 to 6 degrees of freedom plus gripper, so the gripper pose is no longer
-constrained. This is a **design mockup: not printed, not load tested**.
+constrained. This is a **design mockup: not printed; strength is only estimated by simulation**.
 
 ![Forearm roll](media/forearm_roll.png)
 
@@ -16,10 +16,12 @@ Coordinates are those of `STEP/SO101/Under_arm_SO101.step`.
 | Roll axis | through the wrist centre, so forearm roll, wrist flex and wrist roll meet in one point |
 | Roll servo output axis to servo case centre | 12.5 mm, case hangs sideways |
 | Horn face / idler face | 88.4 mm / 52.0 mm from the elbow axis |
-| Roll range | ±90° (first contact at about ±95°) |
+| Roll range | ±90° (first contact at about ±100°) |
 
-- `Forearm_Elbow_Side_SO101`: stock elbow fork, a web, and a cradle holding the servo case.
-- `Forearm_Wrist_Side_SO101`: stock wrist tongue with a bracket that holds the horn **and** the idler
+![Parts](media/parts.png)
+
+- `Forearm_Elbow_Side_SO101`: stock elbow fork flowing into an off-centre cradle for the servo case.
+- `Forearm_Wrist_Side_SO101`: stock wrist-servo tray with a yoke that holds the horn **and** the idler
   on the back of the servo, 36.4 mm apart, so bending load does not hang on the horn alone.
 - `Motor_holder_SO101_Wrist` and every other part stay stock.
 
@@ -30,13 +32,27 @@ Coordinates are those of `STEP/SO101/Under_arm_SO101.step`.
 2. Slide servo and bracket sideways into the cradle and fix the case with 2 screws at each end.
 3. Fit the wrist servo and the stock motor holder as usual.
 
-Bus connectors sit behind the roll servo; the cables leave through the notch on top.
+Bus connectors sit behind the roll servo; the cables leave through the opening underneath,
+in line with the stock cable clip.
 Leave slack for ±90° in the cable to the wrist servo.
+
+## Estimated strength
+
+Linear finite-element estimate, solid PLA (E = 2300 MPa), peak von Mises stress in MPa:
+
+| Load | Stock forearm | Elbow side | Wrist side |
+| --- | --- | --- | --- |
+| 10 N down at the fingertip | 6 | 7 | 7 |
+| 10 N sideways at the fingertip | 7 | 9 | 8 |
+| 3 Nm about the roll axis | 18 | 12 | 10 |
+
+Infill, layer adhesion, screws and fatigue are not modelled, and the area within 3 mm of the
+horn faces is left out.
 
 ## Rebuild
 
 ```bash
-uv run --with build123d --with trimesh python forearm_roll.py
+uv run --with build123d==0.15.0 --with trimesh python forearm_roll.py
 uv run --with trimesh --with numpy python build_mjcf.py
 ```
 
