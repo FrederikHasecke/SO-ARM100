@@ -7,7 +7,7 @@ Both parts follow the way the stock arm is drawn: one rounded side profile, extr
 with 5 mm rounding along its edges. Only the functional ends (elbow fork, wrist-servo tray)
 come from the stock part, joined where its cross-section is constant, so there is no step.
 
-    uv run --with build123d==0.15.0 --with trimesh python forearm_roll.py
+    uv run --with build123d==0.15.0 --with trimesh --with fast-simplification python forearm_roll.py
 """
 from math import atan2, hypot, pi, tan, sqrt
 from pathlib import Path
@@ -15,9 +15,11 @@ from pathlib import Path
 import trimesh
 from build123d import *
 from nanocct.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+from nanocct.BRepMesh import BRepMesh_IncrementalMesh
 from nanocct.Geom import Geom_BSplineSurface
 from nanocct.gp import gp_Pnt
 from nanocct.NCollection import NCollection_Array1, NCollection_Array2
+from nanocct.StlAPI import StlAPI_Writer
 
 HERE = Path(__file__).resolve().parent
 STEP = HERE.parents[1] / "STEP"
@@ -158,12 +160,18 @@ def write_stl(part, name):
     """
     path = HERE / "assets" / f"{name}.stl"
     path.parent.mkdir(exist_ok=True)
-    export_stl(part, str(path), tolerance=0.01, angular_tolerance=0.1)
+    # Fine mesh with an absolute tolerance, then thinned: export_stl() scales its tolerance with the
+    # edge length, which leaves visible facets on the roundings along the curved top.
+    BRepMesh_IncrementalMesh(part.wrapped, 0.001, False, 0.1, True).Perform()
+    writer = StlAPI_Writer()
+    writer.SetASCIIMode(False)
+    assert writer.Write(part.wrapped, str(path))
     m = trimesh.load(path)
-    m.merge_vertices(digits_vertex=3)
+    m.merge_vertices(digits_vertex=4)
     m.update_faces(m.nondegenerate_faces() & m.unique_faces())
     m.remove_unreferenced_vertices()
-    assert m.is_watertight and abs(m.volume / part.volume - 1) < 0.01, path
+    m = m.simplify_quadric_decimation(face_count=max(len(m.faces) // 5, 80_000), aggression=3)
+    assert m.is_watertight and abs(m.volume / part.volume - 1) < 0.001, path
     m.export(path)
     m.apply_transform([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]])
     lo, hi = m.bounds

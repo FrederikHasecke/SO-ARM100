@@ -42,10 +42,10 @@
         <geom type="mesh" class="collision" pos="0.0122008 2.22413e-05 0.0464" quat="0.707107 -0.707107 -0 8.3163e-34" mesh="rotation_pitch_so101_v1" material="rotation_pitch_so101_v1_material" />
         <body name="upper_arm" pos="-0.0303992 -0.0182778 -0.0542" quat="0.5 -0.5 -0.5 -0.5">
           <joint axis="0 0 1" name="shoulder_lift" type="hinge" range="-1.7453292519943224 1.7453292519943366" class="sts3215" />
-          <inertial pos="-0.0595882 -0.00314765 0.0297624" mass="0.0793" fullinertia="2.65227e-05 6.73985e-05 4.97948e-05 -2.59597e-06 8.45467e-06 7.29669e-07" />
+          <inertial pos="-0.059587 -0.00314861 0.0297626" mass="0.0793" fullinertia="2.65277e-05 6.7407e-05 4.98012e-05 -2.59565e-06 8.4567e-06 7.30526e-07" />
           <body name="upper_arm_elbow_side" pos="-0.071885 -0.004 0.0182">
             <joint axis="-1 0 0" name="upper_arm_roll" type="hinge" range="-1.5708 1.5708" class="sts3215" />
-            <inertial pos="-0.0364776 -0.00738222 -0.00100671" mass="0.0727" fullinertia="2.37194e-05 2.69213e-05 3.00398e-05 -3.13553e-06 3.59044e-06 1.00189e-06" />
+            <inertial pos="-0.0364774 -0.00738214 -0.00100674" mass="0.0727" fullinertia="2.37198e-05 2.69222e-05 3.00406e-05 -3.13562e-06 3.59047e-06 1.00191e-06" />
             <geom type="mesh" pos="0.0068 0.016 0" quat="0 1 0 0" mesh="upper_arm_elbow_side" material="upper_arm_elbow_side_material" class="visual" />
             <geom type="mesh" pos="0.0068 0.016 0" quat="0 1 0 0" mesh="upper_arm_elbow_side" material="upper_arm_elbow_side_material" class="collision" />
             <geom type="mesh" class="visual" pos="-0.040685 -0.0115 0.0005" quat="4.56308e-16 -0.707107 0.707107 -1.37383e-16" mesh="sts3215_03a_v1" material="sts3215_03a_v1_material" />

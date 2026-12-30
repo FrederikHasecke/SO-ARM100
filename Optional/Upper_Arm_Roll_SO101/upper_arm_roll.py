@@ -6,7 +6,7 @@ Works in the coordinate frame of STEP/SO101/Upper_arm_SO101.step:
 Same construction as Optional/Forearm_Roll_SO101: the shoulder fork and the elbow-servo tray are
 cut from the stock part, everything between them is one rounded profile in the stock style.
 
-    uv run --with build123d==0.15.0 --with trimesh python upper_arm_roll.py
+    uv run --with build123d==0.15.0 --with trimesh --with fast-simplification python upper_arm_roll.py
 """
 from math import hypot, pi, sqrt, tan
 from pathlib import Path
@@ -14,9 +14,11 @@ from pathlib import Path
 import trimesh
 from build123d import *
 from nanocct.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+from nanocct.BRepMesh import BRepMesh_IncrementalMesh
 from nanocct.Geom import Geom_BSplineSurface
 from nanocct.gp import gp_Pnt
 from nanocct.NCollection import NCollection_Array1, NCollection_Array2
+from nanocct.StlAPI import StlAPI_Writer
 
 HERE = Path(__file__).resolve().parent
 STEP = HERE.parents[1] / "STEP"
@@ -149,12 +151,18 @@ def one(shape):
 def write_stl(part, name):
     """Write assets/ (arm coordinates, for the simulation) and stl/ (ready to print, Y=0 on the bed)."""
     path = HERE / "assets" / f"{name}.stl"
-    export_stl(part, str(path), tolerance=0.01, angular_tolerance=0.1)
+    # Fine mesh with an absolute tolerance, then thinned: export_stl() scales its tolerance with the
+    # edge length, which leaves visible facets on the roundings along the curved top.
+    BRepMesh_IncrementalMesh(part.wrapped, 0.001, False, 0.1, True).Perform()
+    writer = StlAPI_Writer()
+    writer.SetASCIIMode(False)
+    assert writer.Write(part.wrapped, str(path))
     m = trimesh.load(path)
-    m.merge_vertices(digits_vertex=3)
+    m.merge_vertices(digits_vertex=4)
     m.update_faces(m.nondegenerate_faces() & m.unique_faces())
     m.remove_unreferenced_vertices()
-    assert m.is_watertight and abs(m.volume / part.volume - 1) < 0.01, path
+    m = m.simplify_quadric_decimation(face_count=max(len(m.faces) // 5, 80_000), aggression=3)
+    assert m.is_watertight and abs(m.volume / part.volume - 1) < 0.001, path
     m.export(path)
     m.apply_transform([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
     lo, hi = m.bounds

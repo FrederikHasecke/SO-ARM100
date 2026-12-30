@@ -49,10 +49,10 @@
           <geom type="mesh" class="collision" pos="-0.065085 0.012 0.0182" quat="0 1 0 0" mesh="upper_arm_so101_v1" material="upper_arm_so101_v1_material" />
           <body name="lower_arm" pos="-0.11257 -0.028 1.73763e-16" quat="0.707107 -5.98613e-17 -2.58051e-17 0.707107">
             <joint axis="0 0 1" name="elbow_flex" type="hinge" range="-1.69 1.69" class="sts3215" />
-            <inertial pos="-0.0592435 0.00408832 0.0296316" mass="0.0777" fullinertia="2.5276e-05 5.74749e-05 4.14052e-05 2.91431e-06 8.20402e-06 -8.46933e-07" />
+            <inertial pos="-0.0592424 0.00408901 0.0296317" mass="0.0777" fullinertia="2.52804e-05 5.74835e-05 4.14118e-05 2.91444e-06 8.20571e-06 -8.47607e-07" />
             <body name="forearm" pos="-0.06965 0.0052 0.0181">
               <joint axis="-1 0 0" name="forearm_roll" type="hinge" range="-1.5708 1.5708" class="sts3215" />
-              <inertial pos="-0.0428868 -0.000826263 -0.00157428" mass="0.0772" fullinertia="1.71291e-05 4.82642e-05 4.15151e-05 7.82547e-07 6.57703e-06 6.33044e-09" />
+              <inertial pos="-0.0428866 -0.000826275 -0.00157433" mass="0.0772" fullinertia="1.71295e-05 4.82652e-05 4.1516e-05 7.82495e-07 6.57706e-06 6.34556e-09" />
               <geom type="mesh" pos="0.0048 -0.0372 0.0001" quat="0 1 0 0" mesh="forearm_wrist_side" material="forearm_wrist_side_material" class="visual" />
               <geom type="mesh" pos="0.0048 -0.0372 0.0001" quat="0 1 0 0" mesh="forearm_wrist_side" material="forearm_wrist_side_material" class="collision" />
               <geom type="mesh" class="visual" pos="0.0048001 -0.0372 -0.0001" quat="3.92687e-16 -1 -1.9186e-15 -6.38378e-16" mesh="motor_holder_so101_wrist_v1" material="motor_holder_so101_wrist_v1_material" />

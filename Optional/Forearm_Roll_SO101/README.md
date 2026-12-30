@@ -147,7 +147,7 @@ Simulated peak stress in MPa for solid PLA; infill, layer adhesion and fatigue a
 ## Rebuild
 
 ```bash
-uv run --with build123d==0.15.0 --with trimesh python forearm_roll.py
+uv run --with build123d==0.15.0 --with trimesh --with fast-simplification python forearm_roll.py
 uv run --with trimesh --with numpy python build_mjcf.py
 ```
 
