@@ -179,14 +179,14 @@ def bore(x0, x1, r, dy=0.0, dz=0.0):
 
 
 Z_COVER = 0.35     # the raised cover on the horn side starts this far above the case bottom
-GROOVE = 1.5       # depth of the cable groove around the cradle nose
-CLIP_Y = 3.6      # clips sit this much higher than on the stock arm: in line with the roll axis, clear of the case screws
+CLIP_X = -41.5     # clip on the rotating part, next to the joint so that a 150 mm cable keeps a loose loop
+CLIP_Y = 3.6       # clips sit this much higher than on the stock arm: in line with the roll axis, clear of the case screws
 
 
-def clip(x, z):
+def clip(x, z, y=CLIP_Y):
     """Copy of the stock cable clip, starting at x on a wall whose outer face is at z."""
     c = stock & box(38.0, 49.8, 3.0, 19.0, -36.5, -31.7)
-    c = Pos(x - 38.6, CLIP_Y, z + 31.7) * c
+    c = Pos(x - 38.6, y, z + 31.7) * c
     foot = [box(b.min.X + .2, b.max.X - .2, b.min.Y + .2, b.max.Y - .2, z - 0.4, z + 1.2) for b in (s.bounding_box() for s in c.solids())]
     for f in foot:
         c += f
@@ -222,7 +222,7 @@ def elbow_side():
 
     p = one(tray + wall + yoke + hub)
     assert p.volume > tray.volume + yoke.volume - 200, "a boolean dropped a piece"
-    p = one(p + clip(-53.0, -TRAY_H))
+    p = one(p + clip(CLIP_X, -TRAY_H, CLIP_Y + 2.4))   # holds the loose loop; above the elbow servo screw
     for a in (-1, 1):
         for b in (-1, 1):
             dy, dz = a * SCREW_XY, b * SCREW_XY
@@ -280,20 +280,7 @@ def shoulder_side():
     p = one(p - duct)
     mouth = [e for e in p.edges() if 12.3 < e.center().X < 20.7 and abs(e.center().Y - AY) < 6.1 and e.center().Z < -32]
     p = one(p.fillet(1.5, mouth))
-    # sunk cable path from the clip around the nose: the folding forearm lands on the nose, never on the cable
-    g = GROOVE
-    groove = side([(-10, Z_OUT - 9, 0), (-10, Z_OUT, 0), (-15, Z_OUT + g, 6), (X_LIP + g, Z_OUT + g, R_EDGE - g),
-                   (X_LIP + g, -30.5, 3), (X_LIP, -28, 0), (X_LIP - 9, -28, 0), (X_LIP - 9, Z_OUT - 9, 0)],
-                  AY - 3.5, AY + 3.5)
-    p = one(p - groove)
-    c = Vector(X_LIP + R_EDGE, 0, Z_OUT + R_EDGE)
-    lips = [e for e in p.edges() if abs(abs(e.center().Y - AY) - 3.5) < 0.02 and e.center().X < -10 and e.center().Z < -28
-            and (abs(e.center().X - X_LIP) < 0.02 or abs(e.center().Z - Z_OUT) < 0.02
-                 or abs(hypot((e @ 0.5).X - c.X, (e @ 0.5).Z - c.Z) - R_EDGE) < 0.02)]
-    assert len(lips) == 6
-    p = one(p.fillet(0.7, lips))
-    for q in (clip(38.6, -ARM_OUT), clip(-9.0, Z_OUT)):
-        p = one(p + q)
+    p = one(p + clip(38.6, -ARM_OUT))
 
     for dy in (-10.25, 10.25):
         zf, zr = -16.5 - 12.5, -20.3 - 12.5

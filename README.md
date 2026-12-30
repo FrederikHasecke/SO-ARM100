@@ -254,6 +254,14 @@ Better structure and better grasp (both precision and power). No need to print s
 ![d2e57534a9e55a3d4dc0d644242cd044](https://github.com/user-attachments/assets/e814ed0a-72ce-43ad-80bf-5f03b7f16b90)
 
 [→ Find on XLeRobot](https://github.com/Vector-Wangel/XLeRobot/tree/main/hardware)
+
+#### 8. Roll Joints (SO101)
+Add a roll joint to the forearm or the upper arm with one extra STS3215 each. They can be combined.
+
+| Forearm Roll | Upper Arm Roll |
+|:---:|:---:|
+| <img src="media/forearm_roll_so101.png" height="150"> | <img src="media/upper_arm_roll_so101.png" height="150"> |
+| [Instructions](Optional/Forearm_Roll_SO101/README.md) | [Instructions](Optional/Upper_Arm_Roll_SO101/README.md) |
 </details>
 
 ## Debugging Motors

@@ -18,8 +18,8 @@ At positive roll the forearm folds onto the servo cradle. Set the elbow limit by
 
 ## Printing
 
-Print both files in `stl/` as they load. The shoulder side needs support inside the servo pocket.
-Replaces `Upper_arm_SO101`; all other parts stay stock.
+Print both files in `stl/` as they load. The shoulder side needs support inside the servo pocket, the
+elbow side only under the lower edge of the rear plate. Replaces `Upper_arm_SO101`; all other parts stay stock.
 
 ![Print orientation](media/print_orientation.png)
 
@@ -28,7 +28,32 @@ Replaces `Upper_arm_SO101`; all other parts stay stock.
 1. Screw the elbow side to the roll servo, 4 screws at the horn and 4 at the idler. Fit the elbow servo afterwards.
 2. Plug in both cables and lead them out through the opening in the shoulder side.
 3. Slide servo and elbow side into the shoulder side and fix the servo with 2 screws at each end.
-4. Clip the elbow cable in with 70 mm between the two clips next to the joint. Check it by hand over ±90°.
+4. Clip the cables in as shown and leave a loose loop across the roll joint, so that it can turn by ±90°
+   without pulling. The 150 mm cable supplied with the servo is long enough.
+
+![Loose cable loop, roll 90° seen from below](media/cable.png)
+
+## Both roll joints
+
+This joint can be combined with the [forearm roll joint](../Forearm_Roll_SO101/README.md): 7 DoF plus gripper, 8 motors. The gripper can then hold its
+pose while the elbow moves out of the way. The parts fit together as they are; the arm gets about 100 g heavier
+and the elbow folds up to 6° less.
+
+![Same gripper pose, three elbow positions](../Forearm_Roll_SO101/media/both_rolls.png)
+
+## Leader arm
+
+The same two parts fit the leader arm. Use the 7.4 V STS3215 with **1/191 (C044)** gear for the roll
+joint there: it carries about as much weight as the elbow joint, which has that gear in the stock leader.
+The follower uses the same servo as its other joints.
+
+## LeRobot
+
+Use the add-on from the [forearm roll joint](../Forearm_Roll_SO101/README.md#lerobot); it covers both joints. This one is
+`upper_arm_roll` with servo ID 8. Two things to watch:
+
+- Calibrate to exactly ±90°. The stops are at -112° and +97°, so using them would shift zero by about 7°.
+- LeRobot does not know the smaller elbow range at positive roll. Limit it yourself before running a policy.
 
 ## Estimated strength
 
@@ -38,7 +63,7 @@ Simulated peak stress in MPa for solid PLA; infill, layer adhesion and fatigue a
 | --- | --- | --- | --- |
 | 10 N down at the fingertip | 3 | 7 | 6 |
 | 10 N sideways at the fingertip | 2 | 12 | 8 |
-| 3 Nm about the arm axis | 4 | 11 | 5 |
+| 3 Nm about the arm axis | 4 | 10 | 4 |
 
 ## Rebuild
 
