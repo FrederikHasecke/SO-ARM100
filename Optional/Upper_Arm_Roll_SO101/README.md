@@ -10,7 +10,7 @@ Shoulder and elbow positions stay stock. **Mockup: not printed or load tested ye
 | Roll range | ±90° (contact at -112° and +97°) |
 | Elbow fold, stock 84° | 82° at roll 0, 74-84° at negative roll, 36-62° from +15° roll |
 | Shoulder lift, elbow extension | like stock |
-| Extra hardware | 1× STS3215 |
+| Extra hardware | 1× STS3215 per arm, [different for leader and follower](#which-servo-to-buy) |
 
 At positive roll the forearm folds onto the servo cradle. Set the elbow limit by roll angle in software.
 
@@ -41,11 +41,24 @@ and the elbow folds up to 6° less.
 
 ![Same gripper pose, three elbow positions](../Forearm_Roll_SO101/media/both_rolls.png)
 
-## Leader arm
+## Which servo to buy
 
-The same two parts fit the leader arm. Use the 7.4 V STS3215 with **1/191 (C044)** gear for the roll
-joint there: it carries about as much weight as the elbow joint, which has that gear in the stock leader.
-The follower uses the same servo as its other joints.
+The printed parts are the same for both arms, the servo is not. Buy one per arm you extend:
+
+| Arm | Servo for this joint |
+| --- | --- |
+| Leader | STS3215 7.4 V, **1/191 gear (C044)** |
+| Follower, 7.4 V motors | STS3215 7.4 V, 1/345 gear (C001) |
+| Follower, 12 V motors | STS3215 12 V, 1/345 gear (C018 or C047) |
+
+The leader is moved by hand, so its gears are chosen by the load on each joint. This joint carries the bent forearm
+sideways: at most 0.59 Nm by calculation (0.64 Nm with both roll joints), against 0.52 Nm at the stock elbow, which also
+has C044. Do not use 1/147 (C046) here. In the few poses above the elbow's load (forearm straight out to the side) the
+leader may sink when you let go; this is not tested yet.
+
+Check the C number before ordering, since all versions look the same and are sold as "STS3215". Match the voltage of
+the other motors in that arm: they share one power supply, and 12 V is above the limit of the 7.4 V versions.
+Links are in the [parts list](../../README.md#sourcing-parts).
 
 ## LeRobot
 

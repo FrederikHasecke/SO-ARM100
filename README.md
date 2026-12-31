@@ -257,6 +257,12 @@ Better structure and better grasp (both precision and power). No need to print s
 
 #### 8. Roll Joints (SO101)
 Add a roll joint to the forearm or the upper arm with one extra STS3215 each. They can be combined.
+The leader needs a different gear than the follower, so check the version before ordering:
+
+| Extra servo per joint | Leader (always 7.4V) | Follower 7.4V | Follower 12V |
+|---|---|---|---|
+| Forearm roll | 1/147 gear (C046) | 1/345 gear (C001) | 1/345 gear (C018 or C047) |
+| Upper arm roll | 1/191 gear (C044) | 1/345 gear (C001) | 1/345 gear (C018 or C047) |
 
 | Forearm Roll | Upper Arm Roll |
 |:---:|:---:|

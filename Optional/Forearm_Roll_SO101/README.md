@@ -9,7 +9,7 @@ Elbow and wrist positions stay stock. **Mockup: not printed or load tested yet.*
 | --- | --- |
 | Roll range | ±90° (contact at about ±96°) |
 | Elbow fold | 90° like stock, down to 81° when rolled |
-| Extra hardware | 1× STS3215 |
+| Extra hardware | 1× STS3215 per arm, [different for leader and follower](#which-servo-to-buy) |
 
 ![Parts](media/parts.png)
 
@@ -38,11 +38,23 @@ and the elbow folds up to 6° less.
 
 ![Same gripper pose, three elbow positions](media/both_rolls.png)
 
-## Leader arm
+## Which servo to buy
 
-The same two parts fit the leader arm. Use the 7.4 V STS3215 with **1/147 (C046)** gear for the roll
-joint there: it carries about as much weight as the wrist flex joint, which has that gear in the stock leader.
-The follower uses the same servo as its other joints.
+The printed parts are the same for both arms, the servo is not. Buy one per arm you extend:
+
+| Arm | Servo for this joint |
+| --- | --- |
+| Leader | STS3215 7.4 V, **1/147 gear (C046)** |
+| Follower, 7.4 V motors | STS3215 7.4 V, 1/345 gear (C001) |
+| Follower, 12 V motors | STS3215 12 V, 1/345 gear (C018 or C047) |
+
+The leader is moved by hand, so its gears are chosen by the load on each joint, not by the position on the arm. This
+joint only carries the wrist and handle when they are bent sideways: at most 0.15 Nm by calculation, the same as the
+stock wrist flex joint, which also has C046.
+
+Check the C number before ordering, since all versions look the same and are sold as "STS3215". Match the voltage of
+the other motors in that arm: they share one power supply, and 12 V is above the limit of the 7.4 V versions.
+Links are in the [parts list](../../README.md#sourcing-parts).
 
 ## LeRobot
 
